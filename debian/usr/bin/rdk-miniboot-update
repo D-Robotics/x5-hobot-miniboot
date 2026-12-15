@@ -104,11 +104,17 @@ applyUpdate()
 
     # Get partition size
     partition_size=0x`cat /proc/mtd | grep mtd0 | awk '{print $2}'`
-    partition_size_1=0x`cat /proc/mtd | grep mtd1 | awk '{print $2}'`
 
     # The image file size needs to be greater than or equal to the partition size
     _part_size=`printf %d ${partition_size}`
-    _part_size_1=`printf %d ${partition_size_1}`
+    _part_size_1=0
+
+    # mtd1 only exists when the image has to be split between two partitions,
+    # single-partition devices expose the whole NAND as mtd0 only
+    if [ ${_part_size} -lt ${image_size} ]; then
+        partition_size_1=0x`cat /proc/mtd | grep mtd1 | awk '{print $2}'`
+        _part_size_1=`printf %d ${partition_size_1}`
+    fi
 
     echo miniboot=${_part_size} ubootenv=${_part_size_1} img=${image_size}
 
